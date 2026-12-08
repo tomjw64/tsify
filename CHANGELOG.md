@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Added the `json-compatible` feature, which enables `js` and applies `missing_as_null` and `hashmap_as_object` to every type. Declarations then describe JSON while conversion uses `serde-wasm-bindgen`, without annotating each type, and nested types can no longer disagree with the type that contains them about how they convert
+- Added the `json-compatible` feature, which enables `js` and applies `missing_as_null` and `hashmap_as_object` to every type. It rejects `large_number_types_as_bigints`. Declarations then describe JSON while conversion uses `serde-wasm-bindgen`, without annotating each type, and nested types can no longer disagree with the type that contains them about how they convert
 
 ## v0.5.8
 

@@ -55,7 +55,7 @@ jobs:
               run: |
                   cargo test --all -- --skip expandtest
                   cargo test --all -F js -- --skip expandtest
-                  cargo test --all -F json-compatible -- --skip expandtest
+                  cargo test -p tsify -p tsify-macros -F json-compatible -- --skip expandtest
                   wasm-pack test --node
                   wasm-pack test --node -F js
                   wasm-pack test --node -F json-compatible

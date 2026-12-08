@@ -38,7 +38,11 @@ fn test_transparent() {
             }"
         }
     );
+}
 
+#[cfg(not(feature = "json-compatible"))]
+#[test]
+fn test_large_number_types_as_bigints() {
     #[derive(Tsify)]
     #[tsify(large_number_types_as_bigints)]
     struct BigNumber {

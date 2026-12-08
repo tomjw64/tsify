@@ -199,6 +199,11 @@ impl TsifyContainerAttrs {
                     if attrs.ty_config.large_number_types_as_bigints {
                         return Err(meta.error("duplicate attribute"));
                     }
+                    if cfg!(feature = "json-compatible") {
+                        return Err(meta.error(
+                            "#[tsify(large_number_types_as_bigints)] cannot be used with the `json-compatible` feature",
+                        ));
+                    }
                     if cfg!(not(feature = "js")) {
                         return Err(meta.error(
                             "#[tsify(large_number_types_as_bigints)] requires the `js` feature",

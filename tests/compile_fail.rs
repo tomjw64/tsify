@@ -70,22 +70,6 @@ fn assert_diagnostic(stderr: &str, case: &CompileFailCase) {
 
 #[test]
 fn invalid_rename_attributes_fail_to_compile() {
-    let temp_crate = TempCrate::new();
-    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let dependency_path = manifest_dir.to_string_lossy().replace('\\', "\\\\");
-    let manifest = formatdoc! {r#"
-        [package]
-        name = "tsify-rename-compile-fail"
-        version = "0.0.0"
-        edition = "2021"
-
-        [dependencies]
-        tsify = {{ path = "{dependency_path}" }}
-
-        [workspace]
-    "#};
-    fs::write(temp_crate.path().join("Cargo.toml"), manifest)
-        .expect("failed to write temporary Cargo.toml");
     let cases = [
         CompileFailCase {
             module: "duplicate_same_attribute",
@@ -221,6 +205,55 @@ fn invalid_rename_attributes_fail_to_compile() {
             message: "`rename` cannot be combined with `type_prefix` or `type_suffix`",
         },
     ];
+
+    assert_fail_to_compile("default", &[], &cases);
+}
+
+#[test]
+fn bigints_fail_to_compile_with_json_compatible() {
+    let cases = [CompileFailCase {
+        module: "large_number_types_as_bigints",
+        source: indoc! {r#"
+            use tsify::Tsify;
+
+            #[derive(Tsify)]
+            #[tsify(large_number_types_as_bigints)]
+            struct LargeNumberTypesAsBigints;
+        "#},
+        line: 4,
+        message: "#[tsify(large_number_types_as_bigints)] cannot be used with the `json-compatible` feature",
+    }];
+
+    assert_fail_to_compile("json-compatible", &["json-compatible"], &cases);
+}
+
+fn assert_fail_to_compile(name: &str, features: &[&str], cases: &[CompileFailCase]) {
+    let temp_crate = TempCrate::new();
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let dependency_path = manifest_dir.to_string_lossy().replace('\\', "\\\\");
+    let dependency_features = if features.is_empty() {
+        String::new()
+    } else {
+        let features = features
+            .iter()
+            .map(|feature| format!("\"{feature}\""))
+            .collect::<Vec<_>>()
+            .join(", ");
+        format!(", default-features = false, features = [{features}]")
+    };
+    let manifest = formatdoc! {r#"
+        [package]
+        name = "tsify-compile-fail"
+        version = "0.0.0"
+        edition = "2021"
+
+        [dependencies]
+        tsify = {{ path = "{dependency_path}"{dependency_features} }}
+
+        [workspace]
+    "#};
+    fs::write(temp_crate.path().join("Cargo.toml"), manifest)
+        .expect("failed to write temporary Cargo.toml");
     let modules = cases
         .iter()
         .map(|case| format!("mod {};", case.module))
@@ -228,7 +261,7 @@ fn invalid_rename_attributes_fail_to_compile() {
         .join("\n");
     fs::write(temp_crate.path().join("src/lib.rs"), modules)
         .expect("failed to write temporary lib.rs");
-    for case in &cases {
+    for case in cases {
         fs::write(
             temp_crate
                 .path()
@@ -245,14 +278,14 @@ fn invalid_rename_attributes_fail_to_compile() {
         .current_dir(temp_crate.path())
         .env(
             "CARGO_TARGET_DIR",
-            manifest_dir.join("target/tests/compile-fail"),
+            manifest_dir.join("target/tests/compile-fail").join(name),
         )
         .output()
         .expect("failed to execute cargo check for compile-fail cases");
     let stderr = String::from_utf8_lossy(&output.stderr);
 
     assert!(!output.status.success(), "fixture unexpectedly compiled");
-    for case in &cases {
+    for case in cases {
         assert_diagnostic(&stderr, case);
     }
 }
