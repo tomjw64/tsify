@@ -15,7 +15,7 @@ fn test_convert() {
 
     let js = Unit.into_js().unwrap();
 
-    if cfg!(feature = "js") {
+    if cfg!(all(feature = "js", not(feature = "json-compatible"))) {
         assert!(js.is_undefined());
     } else {
         assert!(js.is_null());

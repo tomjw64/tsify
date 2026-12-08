@@ -1,5 +1,9 @@
 # tsify Changelog
 
+## Unreleased
+
+- Added the `json-compatible` feature, which enables `js` and applies `missing_as_null` and `hashmap_as_object` to every type. Declarations then describe JSON while conversion uses `serde-wasm-bindgen`, without annotating each type, and nested types can no longer disagree with the type that contains them about how they convert
+
 ## v0.5.8
 
 - Added `#[tsify(rename = "...")]`, which renames the generated TypeScript declaration and nothing else — references from other types still emit the Rust ident, so point them at the new name with `#[tsify(type = "...")]` at each reference site. Cannot be combined with `type_prefix` or `type_suffix`. Resolves #70, which had been blocking the 0.4 → 0.5 upgrade for anyone with two same-named types in different modules

@@ -16,7 +16,14 @@ macro_rules! assert_ts {
 #[test]
 fn test_basic_types() {
     let config = TypeGenerationConfig::default();
-    if cfg!(feature = "js") {
+    if cfg!(feature = "json-compatible") {
+        assert_ts!(config, (), "null");
+        assert_ts!(config, u128 | i128, "bigint");
+        assert_ts!(config, HashMap<String, i32> | BTreeMap<String, i32>, "Record<string, number>");
+        assert_ts!(config, Option<i32>, "number | null");
+        assert_ts!(config, Vec<Option<T>> | VecDeque<Option<T>> | LinkedList<Option<T>> | &'a [Option<T>], "(T | null)[]");
+        assert_ts!(config, ByteBuf, "number[]");
+    } else if cfg!(feature = "js") {
         assert_ts!(config, (), "undefined");
         assert_ts!(config, u128 | i128, "bigint");
         assert_ts!(config, HashMap<String, i32> | BTreeMap<String, i32>, "Map<string, number>");

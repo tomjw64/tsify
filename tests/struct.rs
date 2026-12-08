@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use indoc::indoc;
+use indoc::{formatdoc, indoc};
 use pretty_assertions::assert_eq;
 use tsify::Tsify;
 
@@ -12,7 +12,7 @@ fn test_unit() {
     #[derive(Tsify)]
     struct Unit;
 
-    if cfg!(feature = "js") {
+    if cfg!(all(feature = "js", not(feature = "json-compatible"))) {
         assert_eq!(
             Unit::DECL,
             indoc! {"
@@ -46,38 +46,28 @@ fn test_named_fields() {
         b: HashMap<String, i128>,
     }
 
-    let expected = if cfg!(feature = "js") {
-        indoc! {"
-            /**
-             * Comment for Struct
-             */
-            export interface A {
-                /**
-                 * Comment for a
-                 */
-                a: [number, number];
-                /**
-                 * Comment for b
-                 */
-                b: Map<string, bigint>;
-            }"
-        }
+    let b_type = if cfg!(feature = "json-compatible") {
+        "Record<string, bigint>"
+    } else if cfg!(feature = "js") {
+        "Map<string, bigint>"
     } else {
-        indoc! {"
+        "Record<string, number>"
+    };
+
+    let expected = formatdoc! {"
+        /**
+         * Comment for Struct
+         */
+        export interface A {{
             /**
-             * Comment for Struct
+             * Comment for a
              */
-            export interface A {
-                /**
-                 * Comment for a
-                 */
-                a: [number, number];
-                /**
-                 * Comment for b
-                 */
-                b: Record<string, number>;
-            }"
-        }
+            a: [number, number];
+            /**
+             * Comment for b
+             */
+            b: {b_type};
+        }}"
     };
 
     assert_eq!(A::DECL, expected);

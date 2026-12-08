@@ -70,6 +70,7 @@ This is the behavior due to [`typescript_custom_section`](https://wasm-bindgen.g
 
 -   `json` (default) enables serialization through [`serde_json`](https://github.com/serde-rs/json).
 -   `js` enables serialization through [`serde-wasm-bindgen`](https://github.com/cloudflare/serde-wasm-bindgen) and generates the appropriate types for it. This will be the default in future versions.
+-   `json-compatible` enables `js` and makes `missing_as_null` and `hashmap_as_object` the default for every type, so that values convert like [`Serializer::json_compatible()`](https://docs.rs/serde-wasm-bindgen/latest/serde_wasm_bindgen/struct.Serializer.html#method.json_compatible) and declarations describe the JSON that `serde_json` produces for the same types. `u128` and `i128` remain `bigint` because `serde-wasm-bindgen` always converts them to a `BigInt`.
 
 ## Attributes
 

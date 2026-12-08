@@ -131,7 +131,8 @@ pub trait Tsify {
         let serializer = serde_wasm_bindgen::Serializer::new()
             .serialize_missing_as_null(config.missing_as_null)
             .serialize_maps_as_objects(config.hashmap_as_object)
-            .serialize_large_number_types_as_bigints(config.large_number_types_as_bigints);
+            .serialize_large_number_types_as_bigints(config.large_number_types_as_bigints)
+            .serialize_bytes_as_arrays(cfg!(feature = "json-compatible"));
         self.serialize(&serializer).map(JsCast::unchecked_from_js)
     }
 

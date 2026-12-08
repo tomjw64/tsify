@@ -90,7 +90,7 @@ impl TsType {
             ),
 
             "ByteBuf" => {
-                if cfg!(feature = "js") {
+                if cfg!(feature = "js") && !cfg!(feature = "json-compatible") {
                     Self::Ref(TsTypeRef {
                         name: String::from("Uint8Array"),
                         source: TsTypeRefSource::Synthetic,

@@ -35,7 +35,7 @@ fn test_optional() {
         c: Option<i32>,
     }
 
-    if cfg!(feature = "js") {
+    if cfg!(all(feature = "js", not(feature = "json-compatible"))) {
         assert_eq!(
             Optional::DECL,
             indoc! {"

@@ -221,7 +221,7 @@ fn test_tsify_container_rename_declaration_forms() {
     );
     assert_eq!(
         RustUnit::DECL,
-        if cfg!(feature = "js") {
+        if cfg!(all(feature = "js", not(feature = "json-compatible"))) {
             indoc! {"
                 export type RenamedUnit = undefined;"
             }
@@ -285,7 +285,7 @@ fn test_tsify_container_rename_serde_tag_strategies() {
     );
     assert_eq!(
         RustUntagged::<String>::DECL,
-        if cfg!(feature = "js") {
+        if cfg!(all(feature = "js", not(feature = "json-compatible"))) {
             indoc! {"
                 export type RenamedUntagged<T> = T | undefined;"
             }

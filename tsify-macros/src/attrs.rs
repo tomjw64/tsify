@@ -27,7 +27,7 @@ pub struct TsifyContainerAttrs {
 }
 
 /// Configuration affecting how Typescript types are generated.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct TypeGenerationConfig {
     /// Universal prefix for generated types
     pub type_prefix: Option<String>,
@@ -39,6 +39,18 @@ pub struct TypeGenerationConfig {
     pub hashmap_as_object: bool,
     /// Whether large number types should be represented as BigInts in Typescript
     pub large_number_types_as_bigints: bool,
+}
+
+impl Default for TypeGenerationConfig {
+    fn default() -> Self {
+        Self {
+            type_prefix: None,
+            type_suffix: None,
+            missing_as_null: cfg!(feature = "json-compatible"),
+            hashmap_as_object: cfg!(feature = "json-compatible"),
+            large_number_types_as_bigints: false,
+        }
+    }
 }
 
 impl TypeGenerationConfig {
@@ -53,6 +65,8 @@ impl TypeGenerationConfig {
 impl TsifyContainerAttrs {
     pub fn from_derive_input(input: &syn::DeriveInput) -> syn::Result<Self> {
         let mut rename_span = None;
+        let mut seen_missing_as_null = false;
+        let mut seen_hashmap_as_object = false;
         let mut attrs = Self {
             type_override: None,
             type_params: None,
@@ -154,9 +168,10 @@ impl TsifyContainerAttrs {
                 }
 
                 if meta.path.is_ident("missing_as_null") {
-                    if attrs.ty_config.missing_as_null {
+                    if seen_missing_as_null {
                         return Err(meta.error("duplicate attribute"));
                     }
+                    seen_missing_as_null = true;
                     if cfg!(not(feature = "js")) {
                         return Err(meta.error(
                             "#[tsify(missing_as_null)] requires the `js` feature",
@@ -167,9 +182,10 @@ impl TsifyContainerAttrs {
                 }
 
                 if meta.path.is_ident("hashmap_as_object") {
-                    if attrs.ty_config.hashmap_as_object {
+                    if seen_hashmap_as_object {
                         return Err(meta.error("duplicate attribute"));
                     }
+                    seen_hashmap_as_object = true;
                     if cfg!(not(feature = "js")) {
                         return Err(meta.error(
                             "#[tsify(hashmap_as_object)] requires the `js` feature",

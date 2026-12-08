@@ -187,7 +187,7 @@ fn test_affix_leaves_nested_type_parameters_alone() {
         deeply_nested: Option<Vec<Box<T>>>,
     }
 
-    let expected = if cfg!(feature = "js") {
+    let expected = if cfg!(all(feature = "js", not(feature = "json-compatible"))) {
         indoc! {"
             export interface TsNested<T, K, V> {
                 vector: T[];

@@ -299,7 +299,7 @@ fn test_untagged_enum() {
         Unit,
     }
 
-    let expected = if cfg!(feature = "js") {
+    let expected = if cfg!(all(feature = "js", not(feature = "json-compatible"))) {
         indoc! {r#"
             /**
              * Comment for Untagged
@@ -339,7 +339,7 @@ fn test_untagged_enum_with_namespace() {
         Unit,
     }
 
-    let expected = if cfg!(feature = "js") {
+    let expected = if cfg!(all(feature = "js", not(feature = "json-compatible"))) {
         indoc! {r#"
             type __UntaggedFoo = Foo;
             /**

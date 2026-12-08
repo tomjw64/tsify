@@ -37,6 +37,7 @@ js = [
   "dep:serde",
   "dep:serde-wasm-bindgen"
 ]
+json-compatible = ["js", "tsify-macros/json-compatible"]
 json = [
   "wasm-bindgen",
   "tsify-macros/json",
